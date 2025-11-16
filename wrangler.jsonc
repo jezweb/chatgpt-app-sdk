@@ -1,0 +1,54 @@
+// Cloudflare Workers Configuration
+// Documentation: https://developers.cloudflare.com/workers/configuration/
+{
+  "name": "chatgpt-portfolio-app",
+  "account_id": "0460574641fdbb98159c98ebf593e2bd",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": [],
+
+  // Worker entry point is managed by @cloudflare/vite-plugin during dev
+  // For production builds, uncomment:
+  // "main": "./dist/_worker.js",
+
+  // Static Assets Configuration (Workers with Static Assets)
+  // https://developers.cloudflare.com/workers/static-assets/
+  "assets": {
+    "directory": "./dist",
+    // SPA routing - serve index.html for all non-asset routes
+    "not_found_handling": "single-page-application",
+    // Only these paths invoke the Worker (everything else = FREE static serving)
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Cloudflare Bindings
+  // These are automatically typed in .wrangler/types/
+
+  // D1 Database (SQLite at edge)
+  // Create with: wrangler d1 create chatgpt-portfolio-db
+  // Will be added in Phase 2 after database creation
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "chatgpt-portfolio-db",
+  //     "database_id": "your-database-id"
+  //   }
+  // ],
+
+  // Environment-specific configuration
+  "env": {
+    "preview": {
+      // Preview environment overrides
+    },
+    "production": {
+      // Production environment overrides
+    }
+  },
+
+  // Observability
+  "observability": {
+    "enabled": true
+  },
+
+  // Build configuration
+  "minify": true
+}

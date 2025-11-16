@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.output/
+.wrangler/
+
+# Environment files
+.env
+.dev.vars
+.env.local
+.env.production
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Cloudflare
+.wrangler/
+wrangler.toml
+.mf/
+
+# Drizzle
+drizzle/meta/
+
+# Testing
+coverage/
+
+# Misc
+.cache/
