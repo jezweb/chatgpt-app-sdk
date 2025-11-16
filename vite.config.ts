@@ -15,12 +15,8 @@ export default defineConfig({
     tailwindcss(),
 
     // Cloudflare Workers plugin
-    cloudflare({
-      worker: {
-        main: './src/server/index.ts',
-        // Bindings will be configured after D1 database is created
-      }
-    }),
+    // Configuration is read from wrangler.jsonc
+    cloudflare(),
   ],
 
   // Path aliases for cleaner imports
@@ -34,8 +30,8 @@ export default defineConfig({
 
   // Development server configuration
   server: {
-    port: 5173,
-    strictPort: true,
+    port: 5174,
+    strictPort: false,
     // API requests are proxied to the Worker (via Cloudflare plugin)
     // No CORS configuration needed!
   },

@@ -6,9 +6,10 @@
   "compatibility_date": "2025-01-01",
   "compatibility_flags": [],
 
-  // Worker entry point is managed by @cloudflare/vite-plugin during dev
-  // For production builds, uncomment:
-  // "main": "./dist/_worker.js",
+  // Worker entry point
+  // During dev: points to source file (used by Vite plugin)
+  // During production: should point to dist/_worker.js
+  "main": "./src/server/index.ts",
 
   // Static Assets Configuration (Workers with Static Assets)
   // https://developers.cloudflare.com/workers/static-assets/

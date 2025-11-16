@@ -42,7 +42,7 @@ importers:
         specifier: ^0.44.7
         version: 0.44.7(@cloudflare/workers-types@4.20251115.0)
       embla-carousel-react:
-        specifier: ^8.5.2
+        specifier: ^8.6.0
         version: 8.6.0(react@19.2.0)
       hono:
         specifier: ^4.10.6
