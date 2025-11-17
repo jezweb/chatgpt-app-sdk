@@ -6,6 +6,10 @@
   "description": "ChatGPT Portfolio App - MCP-powered portfolio with interactive widgets",
   "author": "Jeremy Dawes (Jezweb)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jezweb/chatgpt-app-sdk.git"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "tsc && vite build",

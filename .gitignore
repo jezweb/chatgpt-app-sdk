@@ -46,3 +46,6 @@ coverage/
 
 # Misc
 .cache/
+
+# Personal artifacts (not for public release)
+SESSION.md
