@@ -68,9 +68,9 @@ async function execute(
     updated_at: p.updated_at instanceof Date ? p.updated_at.getTime() : p.updated_at,
   }));
 
-  // Get base URL for widget
+  // Get base URL for widget (from environment or fallback to production)
   const baseUrl =
-    (context.env.WORKER_URL as string) || 'https://chatgpt-portfolio-app.workers.dev';
+    (context.env.WORKER_DOMAIN_BASE as string) || 'https://chatgpt-portfolio-app.workers.dev';
   const widgetUrl = `${baseUrl}/widgets/portfolio.html`;
 
   // Build response

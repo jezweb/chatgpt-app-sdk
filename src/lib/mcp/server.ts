@@ -148,9 +148,9 @@ async function handleResourcesList(
   req: JsonRpcRequest,
   context: ToolContext
 ): Promise<JsonRpcResponse> {
-  // Get base URL from context or environment
+  // Get base URL from environment (WORKER_DOMAIN_BASE) or fallback to production
   const baseUrl =
-    (context.env.WORKER_URL as string) ||
+    (context.env.WORKER_DOMAIN_BASE as string) ||
     'https://chatgpt-portfolio-app.workers.dev';
 
   // Widget manifest (will be updated in Phase 8 with content hashing)
@@ -177,7 +177,7 @@ async function handleResourcesList(
  */
 async function handleResourcesRead(
   req: JsonRpcRequest,
-  _context: ToolContext
+  context: ToolContext
 ): Promise<JsonRpcResponse> {
   const params = req.params as ResourceReadParams | undefined;
 
@@ -187,8 +187,12 @@ async function handleResourcesRead(
     });
   }
 
-  // For now, return placeholder
-  // In Phase 4, this will return actual widget HTML from static assets
+  // Get base URL from environment
+  const baseUrl =
+    (context.env.WORKER_DOMAIN_BASE as string) ||
+    'https://chatgpt-portfolio-app.workers.dev';
+
+  // Widget HTML - script src will be replaced during build (Phase 8)
   const widgetHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -197,8 +201,8 @@ async function handleResourcesRead(
   <title>Portfolio Widget</title>
 </head>
 <body>
-  <div id="root">Widget loading...</div>
-  <script type="module" src="/widgets/portfolio.js"></script>
+  <div id="root"></div>
+  <script type="module" src="${baseUrl}/widgets/portfolio.js"></script>
 </body>
 </html>`;
 
@@ -239,13 +243,18 @@ function createErrorResponse(
   message: string,
   data?: unknown
 ): JsonRpcErrorResponse {
+  const error: { code: number; message: string; data?: unknown } = {
+    code,
+    message,
+  };
+
+  if (data) {
+    error.data = data;
+  }
+
   return {
     jsonrpc: '2.0',
     id,
-    error: {
-      code,
-      message,
-      ...(data ? { data } : {}),
-    },
+    error,
   };
 }

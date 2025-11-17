@@ -1,8 +1,8 @@
 # Session State
 
-**Current Phase**: Phase 5
+**Current Phase**: Phase 6
 **Current Stage**: Not Started
-**Last Checkpoint**: (pending git commit)
+**Last Checkpoint**: 8268b7f (2025-11-17)
 **Planning Docs**: `docs/IMPLEMENTATION_PHASES.md`, `docs/DATABASE_SCHEMA.md`, `docs/API_ENDPOINTS.md`, `docs/UI_COMPONENTS.md`
 
 ---
@@ -30,15 +30,15 @@
 
 ## Phase 4: Portfolio Widget ✅
 
-**Type**: UI | **Completed**: 2025-11-17 | **Checkpoint**: (pending)
+**Type**: UI | **Completed**: 2025-11-17 | **Checkpoint**: 8268b7f
 **Summary**: Built complete portfolio widget with React carousel, project cards, detail dialog, loading/empty states. Uses shadcn/ui components with Tailwind v4. Widget tested at http://localhost:5174/widget-test.html. All UI functionality verified working.
 
 ---
 
-## Phase 5: Widget-MCP Integration ⏸️
+## Phase 5: Widget-MCP Integration ✅
 
-**Type**: Integration
-**Spec**: `docs/IMPLEMENTATION_PHASES.md#phase-5`
+**Type**: Integration | **Completed**: 2025-11-17 | **Checkpoint**: TBD
+**Summary**: Integrated widget with MCP server. Added resources/list and resources/read endpoints returning HTML with text/html+skybridge MIME type. Updated show_portfolio tool to include widget_url in _meta field. Environment-based URLs configured via WORKER_DOMAIN_BASE. All MCP endpoints verified working. Widget bundle build deferred to Phase 8.
 
 ---
 

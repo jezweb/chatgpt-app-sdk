@@ -45,22 +45,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
-    // Code splitting for optimal loading
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // Vendor chunks for better caching
-          'react-vendor': ['react', 'react-dom'],
-          'ui-vendor': [
-            '@radix-ui/react-dialog',
-            '@radix-ui/react-dropdown-menu',
-            '@radix-ui/react-label',
-            '@radix-ui/react-separator',
-            '@radix-ui/react-slot'
-          ],
-        },
-      },
-    },
+    // Widget bundle configuration will be added in Phase 8 (Content Hashing & Manifest)
+    // For now, using default Cloudflare Vite plugin build
   },
 
   // Optimize dependencies

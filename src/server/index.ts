@@ -10,6 +10,8 @@ import mcpRouter from './routes/mcp';
 export interface Env {
   // D1 database binding
   DB: D1Database;
+  // Worker domain base URL (for widget URLs in MCP responses)
+  WORKER_DOMAIN_BASE?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
