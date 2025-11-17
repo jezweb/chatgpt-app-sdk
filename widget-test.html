@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Widget Test</title>
+  <script type="module">
+    // Mock window.openai with test data (simulates ChatGPT environment)
+    window.openai = {
+      toolOutput: {
+        structuredContent: {
+          projects: [
+            {
+              id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+              title: 'Vite-Flare-Stack Starter Kit',
+              description: 'Production-ready full-stack starter using Cloudflare Workers with Static Assets, Vite, Hono, and React. Includes auth, D1 database, and Drizzle ORM.',
+              long_description: 'A comprehensive starter kit for building modern web applications on Cloudflare\'s edge platform. Features include authentication with better-auth, D1 SQLite database with Drizzle ORM, Tailwind v4 styling with shadcn/ui components, and TanStack Query for data management.',
+              category: 'web-app',
+              image_url: 'https://www.jezweb.com.au/wp-content/uploads/2021/11/cloudflare-workers-logo.png',
+              project_url: 'https://github.com/jezweb/vite-flare-stack',
+              technologies: ['React 19', 'Vite 7', 'Hono 4', 'Cloudflare Workers', 'D1', 'Drizzle ORM', 'Tailwind v4', 'shadcn/ui'],
+              featured: true,
+              created_at: 1700000000000
+            },
+            {
+              id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+              title: 'Spell Checker MCP Server',
+              description: 'Multi-language spell checking and AI-powered grammar correction for MCP clients. Supports 53 languages with automatic detection.',
+              long_description: 'MCP server deployed on Cloudflare Workers providing real-time spell checking and grammar correction. Uses nspell dictionaries for 53 languages, automatic language detection with franc-min, and DeepSeek R1 via Workers AI for context-aware grammar checking.',
+              category: 'ai-integration',
+              image_url: 'https://www.jezweb.com.au/wp-content/uploads/2024/03/ai-spell-checker.png',
+              project_url: 'https://spellcheck.mcp.jezweb.ai',
+              technologies: ['Cloudflare Workers', 'Workers AI', 'R2', 'MCP', 'Hono', 'nspell', 'DeepSeek R1'],
+              featured: true,
+              created_at: 1700000001000
+            },
+            {
+              id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+              title: 'ChatGPT Portfolio App',
+              description: 'MCP-powered portfolio with interactive widget rendering in ChatGPT. Features project carousel, contact form, and lead tracking.',
+              long_description: 'Full-stack ChatGPT App built with Cloudflare Workers Static Assets, React 19, Hono, and D1. Demonstrates MCP protocol implementation, widget development, and real-time lead capture.',
+              category: 'ai-integration',
+              image_url: 'https://www.jezweb.com.au/wp-content/uploads/2024/11/ai-consulting.png',
+              project_url: 'https://github.com/jezweb/chatgpt-app-sdk',
+              technologies: ['React 19', 'Cloudflare Workers', 'D1', 'Hono', 'Tailwind v4', 'shadcn/ui', 'MCP'],
+              featured: true,
+              created_at: 1700000002000
+            },
+            {
+              id: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+              title: 'WordPress Hosting & Optimization',
+              description: 'Managed WordPress hosting with performance optimization, security hardening, and ongoing maintenance for Australian SMEs.',
+              long_description: 'Comprehensive WordPress hosting and optimization service for small and medium businesses. Includes Cloudflare CDN integration, R2 object storage for media, automated backups, security monitoring, plugin updates, and performance tuning.',
+              category: 'hosting',
+              image_url: 'https://www.jezweb.com.au/wp-content/uploads/2020/05/wordpress-logo.png',
+              project_url: 'https://www.jezweb.com.au/wordpress-hosting/',
+              technologies: ['WordPress', 'Cloudflare', 'R2', 'MySQL', 'PHP', 'WooCommerce'],
+              featured: true,
+              created_at: 1700000003000
+            }
+          ]
+        }
+      },
+      callTool: async (name, params) => {
+        console.log('Mock callTool:', name, params);
+        return { success: true };
+      }
+    };
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/widgets/portfolio-entry.tsx"></script>
+</body>
+</html>
