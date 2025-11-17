@@ -1,20 +1,33 @@
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/client/components/ui/dialog';
 import { Button } from '@/client/components/ui/button';
 import { Badge } from '@/client/components/ui/badge';
 import { ExternalLink } from 'lucide-react';
+import { ContactForm } from '@/client/components/ui/contact-form';
 import type { Project } from '@/client/types/project';
 
 interface ProjectDialogProps {
   project: Project | null;
+  projectsViewed: string[];
   onClose: () => void;
 }
 
 /**
  * ProjectDialog - Expanded project details modal
- * Shows larger image, full description, all technologies, external links
+ * Shows larger image, full description, all technologies, external links, and contact form
  */
-export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
+export function ProjectDialog({ project, projectsViewed, onClose }: ProjectDialogProps) {
+  const [showContactForm, setShowContactForm] = useState(false);
+
   if (!project) return null;
+
+  const handleContactSuccess = () => {
+    // Close form after success, then close dialog after delay
+    setTimeout(() => {
+      setShowContactForm(false);
+      onClose();
+    }, 3000);
+  };
 
   return (
     <Dialog open={!!project} onOpenChange={onClose}>
@@ -72,15 +85,34 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
           )}
         </div>
 
-        <DialogFooter>
-          <Button
-            onClick={onClose}
-            variant="outline"
-            className="w-full"
-          >
-            Close
-          </Button>
-        </DialogFooter>
+        {/* Contact Form Section */}
+        {showContactForm ? (
+          <div className="border-t pt-4 mt-4">
+            <ContactForm
+              projectId={project.id}
+              projectTitle={project.title}
+              projectsViewed={projectsViewed}
+              onSuccess={handleContactSuccess}
+              onError={(error) => console.error('Contact form error:', error)}
+            />
+          </div>
+        ) : (
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              onClick={() => setShowContactForm(true)}
+              className="w-full sm:w-auto"
+            >
+              Contact About This Project
+            </Button>
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

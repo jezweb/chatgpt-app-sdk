@@ -20,7 +20,7 @@ export default function PortfolioWidget() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [_viewedProjects, setViewedProjects] = useState<string[]>([]); // Will be used in Phase 6 contact form
+  const [viewedProjects, setViewedProjects] = useState<string[]>([]); // Track projects user views for contact form
 
   useEffect(() => {
     // Small delay to avoid skeleton flicker if data loads quickly
@@ -107,6 +107,7 @@ export default function PortfolioWidget() {
 
       <ProjectDialog
         project={selectedProject}
+        projectsViewed={viewedProjects}
         onClose={handleCloseDialog}
       />
     </div>

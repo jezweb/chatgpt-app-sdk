@@ -33,6 +33,14 @@
     }
   ],
 
+  // Email Routing (Phase 6 - Contact Form notifications)
+  // Note: Email Routing must be configured in Cloudflare dashboard first:
+  // 1. Navigate to Email Routing in Cloudflare dashboard
+  // 2. Set up destination address (jeremy@jezweb.net)
+  // 3. Verify domain ownership
+  // For now, email notifications are logged to console only
+  // To enable: add send_email binding here and implement in contact.ts
+
   // Environment-specific configuration
   "env": {
     "preview": {
