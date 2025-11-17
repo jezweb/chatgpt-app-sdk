@@ -4,6 +4,7 @@ import { logger } from 'hono/logger';
 import { drizzle } from 'drizzle-orm/d1';
 import { projectsTable } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import mcpRouter from './routes/mcp';
 
 // Cloudflare Workers environment bindings
 export interface Env {
@@ -58,8 +59,8 @@ app.get('/api/test/projects', async (c) => {
   }
 });
 
-// MCP endpoints will be added in Phase 3
-// app.post('/api/mcp', mcpHandler);
+// MCP endpoint (Phase 3)
+app.route('/api/mcp', mcpRouter);
 
 // 404 handler for API routes
 app.notFound((c) => {

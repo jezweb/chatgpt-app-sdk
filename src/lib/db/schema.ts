@@ -75,13 +75,13 @@ export const selectLeadSchema = createSelectSchema(leadsTable);
 
 // Contact form schema (client-side)
 export const contactFormSchema = z.object({
-  project_id: z.string().uuid().optional(),
+  project_id: z.string().optional(),
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
   email: z.string().email('Invalid email address'),
   phone: z.string().regex(/^\+?[\d\s()-]+$/, 'Invalid phone number format').optional().or(z.literal('')),
   organisation: z.string().max(100).optional().or(z.literal('')),
   comment: z.string().max(1000).optional().or(z.literal('')),
-  projects_viewed: z.array(z.string().uuid())
+  projects_viewed: z.array(z.string())
 });
 
 // TypeScript types
