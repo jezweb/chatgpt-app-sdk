@@ -58,7 +58,7 @@ mcpRouter.post('/', async (c) => {
 
 // OPTIONS preflight (for CORS)
 mcpRouter.options('/', (c) => {
-  return c.text('', 204);
+  return c.body(null, 204);
 });
 
 export default mcpRouter;

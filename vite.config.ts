@@ -16,7 +16,12 @@ export default defineConfig({
 
     // Cloudflare Workers plugin
     // Configuration is read from wrangler.jsonc
-    cloudflare(),
+    cloudflare({
+      // Disable inspector to avoid proxy issues
+      experimental: {
+        disableDevRegistry: true,
+      },
+    }),
   ],
 
   // Path aliases for cleaner imports

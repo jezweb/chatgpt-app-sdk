@@ -177,7 +177,7 @@ async function handleResourcesList(
  */
 async function handleResourcesRead(
   req: JsonRpcRequest,
-  context: ToolContext
+  _context: ToolContext
 ): Promise<JsonRpcResponse> {
   const params = req.params as ResourceReadParams | undefined;
 
@@ -245,7 +245,7 @@ function createErrorResponse(
     error: {
       code,
       message,
-      ...(data && { data }),
+      ...(data ? { data } : {}),
     },
   };
 }
