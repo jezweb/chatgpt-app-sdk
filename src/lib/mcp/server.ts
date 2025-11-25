@@ -229,7 +229,7 @@ async function handleResourcesRead(
     'https://chatgpt-portfolio-app-production.webfonts.workers.dev';
 
   // Cache-busting version
-  const version = '7'; // v7: fixed data access path (toolOutput.projects not toolOutput.structuredContent.projects)
+  const version = '12'; // v12: Fixed event data path (event.detail.globals.toolOutput)
 
   // Widget HTML with CSS and JavaScript served from same Worker origin
   const widgetHtml = `<!DOCTYPE html>

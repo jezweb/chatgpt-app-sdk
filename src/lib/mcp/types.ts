@@ -141,7 +141,15 @@ export interface ResourceReadResult {
 
 export interface ToolContext {
   db: D1Database;
-  env: Record<string, unknown>;
+  env: {
+    // WordPress API
+    WP_API_URL?: string;
+    WP_API_USER?: string;
+    WP_API_PASSWORD?: string;
+    // Other env vars
+    WORKER_DOMAIN_BASE?: string;
+    [key: string]: unknown;
+  };
 }
 
 export interface ToolImplementation {

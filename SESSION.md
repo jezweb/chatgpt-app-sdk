@@ -70,11 +70,21 @@
 **Type**: UI | **Started**: 2025-11-25
 **Spec**: `docs/IMPLEMENTATION_PHASES.md#phase-7`
 
-**Known Issues**:
-- Widget has scrollbars (too large for ChatGPT inline display)
-- Project images are placeholder URLs (don't exist on jezweb.com.au)
+**Progress**:
+- [x] Compact widget sizing (h-48 → h-28 images, reduced padding)
+- [x] WordPress REST API integration (real portfolio data from jezweb.com.au)
+- [x] Fixed WordPress API auth (public endpoint, no auth needed)
+- [x] Fixed null excerpt handling in WordPress response
+- [x] Fixed OpenAI SDK event path (`event.detail.globals.toolOutput`)
+- [x] Widget now renders with real project images and data!
+- [ ] Fix scrollbar issue (widget still slightly too tall)
+- [ ] Investigate ChatGPT display mode options (maxHeight, requestDisplayMode)
 
-**Next Action**: Fix widget sizing to fit ChatGPT inline display mode (max ~500px height). Update project seed data with real image URLs.
+**Known Issues**:
+- Widget has scrollbars (still slightly too tall for ChatGPT inline display)
+- Need to explore OpenAI SDK display mode APIs
+
+**Next Action**: Investigate ChatGPT widget display modes (pip/inline/fullscreen) and maxHeight. May need to use `requestDisplayMode` API or adjust widget height based on `window.openai.maxHeight`.
 
 ---
 

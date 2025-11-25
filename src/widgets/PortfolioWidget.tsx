@@ -56,20 +56,23 @@ export default function PortfolioWidget() {
     const secondDelayedLoad = setTimeout(loadData, 1000);
 
     // Listen for updates (if tool called again)
+    // OpenAI SDK event structure: event.detail.globals.toolOutput (not event.detail.toolOutput)
     const handleUpdate = (event: Event) => {
       console.log('[PortfolioWidget] Received openai:set_globals event');
       const customEvent = event as CustomEvent;
-      console.log('[PortfolioWidget] Event detail:', customEvent.detail);
+      const globals = customEvent.detail?.globals;
+      console.log('[PortfolioWidget] Event globals:', globals);
 
-      // Try direct path first, then nested fallback
-      const projects = customEvent.detail?.toolOutput?.projects;
-      const projectsFallback = customEvent.detail?.toolOutput?.structuredContent?.projects;
-      const projectData = projects || projectsFallback;
-
-      if (projectData) {
-        console.log('[PortfolioWidget] Event data loaded:', projectData);
-        setProjects(projectData);
-        setLoading(false);
+      // Correct path per OpenAI SDK: event.detail.globals.toolOutput
+      const toolOutput = globals?.toolOutput;
+      if (toolOutput) {
+        console.log('[PortfolioWidget] toolOutput from event:', toolOutput);
+        const projectData = toolOutput.projects;
+        if (projectData) {
+          console.log('[PortfolioWidget] Event data loaded:', projectData);
+          setProjects(projectData);
+          setLoading(false);
+        }
       }
     };
 
@@ -103,19 +106,19 @@ export default function PortfolioWidget() {
   }
 
   return (
-    <div className="w-full py-8">
+    <div className="w-full py-4">
       <Carousel
         opts={{
           align: 'start',
           loop: true,
         }}
-        className="w-full max-w-6xl mx-auto px-12"
+        className="w-full max-w-5xl mx-auto px-10"
       >
-        <CarouselContent className="-ml-4">
+        <CarouselContent className="-ml-3">
           {projects.map((project) => (
             <CarouselItem
               key={project.id}
-              className="pl-4 md:basis-1/2 lg:basis-1/3"
+              className="pl-3 basis-1/2 lg:basis-1/3"
             >
               <ProjectCard
                 project={project}

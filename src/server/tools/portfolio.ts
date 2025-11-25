@@ -1,11 +1,10 @@
 /**
  * MCP Tool: show_portfolio
  * Display portfolio projects in an interactive carousel widget
+ * Fetches real projects from jezweb.com.au WordPress site
  */
 
-import { drizzle } from 'drizzle-orm/d1';
-import { eq, and } from 'drizzle-orm';
-import { projectsTable } from '@/lib/db/schema';
+import { fetchPortfolioProjects } from '@/lib/wordpress/client';
 import type { ToolImplementation, ToolCallResult, ToolContext } from '@/lib/mcp/types';
 
 // Widget resource URI - MUST match resources/list for ChatGPT to render the widget
@@ -18,15 +17,33 @@ const PORTFOLIO_WIDGET_URI = 'ui://widget/portfolio.html';
 const metadata = {
   name: 'show_portfolio',
   description:
-    'Display portfolio projects in an interactive carousel widget. Shows featured Jezweb projects with details like tech stack, descriptions, and links.',
+    'Display portfolio projects in an interactive carousel widget. Shows real Jezweb client websites with screenshots and details.',
   inputSchema: {
     type: 'object' as const,
     properties: {
       category: {
         type: 'string',
         description:
-          'Optional: Filter by category (web-app, ai-integration, e-commerce, hosting, consulting)',
-        enum: ['web-app', 'ai-integration', 'e-commerce', 'hosting', 'consulting'],
+          'Optional: Filter by industry category',
+        enum: [
+          'accommodation',
+          'animals',
+          'community',
+          'creative',
+          'dining',
+          'ecommerce',
+          'education',
+          'health',
+          'home-improvement',
+          'industry',
+          'professional',
+          'retail',
+          'services',
+          'sport',
+          'trades',
+          'transport',
+          'travel-agency',
+        ],
       },
     },
   },
@@ -55,33 +72,17 @@ async function execute(
 ): Promise<ToolCallResult> {
   const { category } = args as { category?: string };
 
-  // Initialize Drizzle ORM
-  const db = drizzle(context.db);
-
-  // Query projects with optional category filter
-  const results = category
-    ? await db
-        .select()
-        .from(projectsTable)
-        .where(and(eq(projectsTable.category, category), eq(projectsTable.featured, 1)))
-        .all()
-    : await db.select().from(projectsTable).where(eq(projectsTable.featured, 1)).all();
-
-  // Transform database results to Project type
-  const projects = results.map((p) => ({
-    id: p.id,
-    title: p.title,
-    description: p.description,
-    long_description: p.long_description,
-    category: p.category,
-    image_url: p.image_url,
-    project_url: p.project_url,
-    technologies: JSON.parse(p.technologies) as string[],
-    featured: p.featured === 1,
-    sort_order: p.sort_order || 0,
-    created_at: p.created_at instanceof Date ? p.created_at.getTime() : p.created_at,
-    updated_at: p.updated_at instanceof Date ? p.updated_at.getTime() : p.updated_at,
-  }));
+  // Fetch projects from WordPress REST API (public endpoint, no auth needed)
+  const projects = await fetchPortfolioProjects(
+    {
+      WP_API_URL:
+        context.env.WP_API_URL || 'https://www.jezweb.com.au/wp-json/wp/v2',
+    },
+    {
+      category,
+      limit: 12,
+    }
+  );
 
   // Build response
   const projectCount = projects.length;
