@@ -82,9 +82,22 @@ export default function App() {
               </div>
             </div>
 
-            {/* Next Steps */}
-            <div className="text-sm text-muted-foreground">
-              <p>Phase 1 in progress. Database and MCP server coming next.</p>
+            {/* About This App */}
+            <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+              <h2 className="text-xl font-semibold">About This App</h2>
+              <div className="text-sm text-muted-foreground space-y-2 text-left">
+                <p>
+                  An MCP-powered portfolio showcasing ChatGPT integration capabilities.
+                  Features an interactive React carousel widget that displays projects
+                  directly within ChatGPT conversations.
+                </p>
+                <ul className="list-disc list-inside space-y-1 mt-2">
+                  <li>MCP Server with JSON-RPC 2.0 protocol</li>
+                  <li>Interactive portfolio widget rendering</li>
+                  <li>Lead capture with D1 database</li>
+                  <li>Edge-first architecture on Cloudflare Workers</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>

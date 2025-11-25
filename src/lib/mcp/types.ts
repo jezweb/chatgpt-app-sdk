@@ -53,6 +53,7 @@ export const ErrorCode = {
 // ============================================================================
 
 export type McpMethod =
+  | 'initialize'
   | 'tools/list'
   | 'tools/call'
   | 'resources/list'
@@ -85,6 +86,16 @@ export interface ToolCallParams {
   arguments: Record<string, unknown>;
 }
 
+// Widget metadata fields for OpenAI Apps SDK
+export interface WidgetMeta {
+  widget_url?: string;
+  'openai/outputTemplate'?: string;
+  'openai/toolInvocation/invoking'?: string;
+  'openai/toolInvocation/invoked'?: string;
+  'openai/widgetAccessible'?: boolean;
+  'openai/resultCanProduceWidget'?: boolean;
+}
+
 export interface ToolCallResult {
   content: Array<{
     type: 'text' | 'image' | 'resource';
@@ -93,10 +104,7 @@ export interface ToolCallResult {
     mimeType?: string;
   }>;
   structuredContent?: Record<string, unknown>;
-  _meta?: {
-    widget_url?: string;
-    'openai/outputTemplate'?: string;
-  };
+  _meta?: WidgetMeta;
 }
 
 // ============================================================================

@@ -8,6 +8,10 @@ import { eq, and } from 'drizzle-orm';
 import { projectsTable } from '@/lib/db/schema';
 import type { ToolImplementation, ToolCallResult, ToolContext } from '@/lib/mcp/types';
 
+// Widget resource URI - MUST match resources/list for ChatGPT to render the widget
+// Uses ui:// protocol like OpenAI's official examples
+const PORTFOLIO_WIDGET_URI = 'ui://widget/portfolio.html';
+
 /**
  * Tool metadata for tools/list
  */
@@ -26,8 +30,19 @@ const metadata = {
       },
     },
   },
+  // Widget descriptor metadata - tells ChatGPT this tool produces a widget
   _meta: {
-    'openai/outputTemplate': 'https://chatgpt-portfolio-app.workers.dev/widgets/portfolio.html',
+    'openai/outputTemplate': PORTFOLIO_WIDGET_URI,
+    'openai/toolInvocation/invoking': 'Loading portfolio...',
+    'openai/toolInvocation/invoked': 'Portfolio loaded',
+    'openai/widgetAccessible': true,
+    'openai/resultCanProduceWidget': true,
+  },
+  // Annotations to skip approval prompt (like OpenAI examples)
+  annotations: {
+    destructiveHint: false,
+    openWorldHint: false,
+    readOnlyHint: true,
   },
 };
 
@@ -68,11 +83,6 @@ async function execute(
     updated_at: p.updated_at instanceof Date ? p.updated_at.getTime() : p.updated_at,
   }));
 
-  // Get base URL for widget (from environment or fallback to production)
-  const baseUrl =
-    (context.env.WORKER_DOMAIN_BASE as string) || 'https://chatgpt-portfolio-app.workers.dev';
-  const widgetUrl = `${baseUrl}/widgets/portfolio.html`;
-
   // Build response
   const projectCount = projects.length;
   const categoryText = category ? ` in the "${category}" category` : '';
@@ -87,9 +97,10 @@ async function execute(
     structuredContent: {
       projects,
     },
+    // Widget invocation metadata (like OpenAI examples)
     _meta: {
-      widget_url: widgetUrl,
-      'openai/outputTemplate': widgetUrl,
+      'openai/toolInvocation/invoking': 'Loading portfolio...',
+      'openai/toolInvocation/invoked': 'Portfolio loaded',
     },
   };
 }

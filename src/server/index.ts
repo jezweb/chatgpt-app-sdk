@@ -12,6 +12,8 @@ export interface Env {
   DB: D1Database;
   // Worker domain base URL (for widget URLs in MCP responses)
   WORKER_DOMAIN_BASE?: string;
+  // Static assets binding (for serving widgets with CORS)
+  ASSETS: Fetcher;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -19,7 +21,23 @@ const app = new Hono<{ Bindings: Env }>();
 // Middleware
 app.use('*', logger());
 
-// CORS middleware for ChatGPT
+// CORS middleware for ChatGPT (MCP endpoint)
+app.use('/mcp', cors({
+  origin: ['https://chatgpt.com', 'https://chat.openai.com'],
+  allowMethods: ['GET', 'POST', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+  maxAge: 86400,
+}));
+
+// CORS middleware for widgets (allow ChatGPT sandboxes to load widget assets)
+app.use('/widgets/*', cors({
+  origin: '*', // Widget assets can be loaded from any origin
+  allowMethods: ['GET', 'OPTIONS'],
+  allowHeaders: ['Content-Type'],
+  maxAge: 86400,
+}));
+
+// CORS middleware for API routes
 app.use('/api/*', cors({
   origin: ['https://chatgpt.com', 'https://chat.openai.com'],
   allowMethods: ['GET', 'POST', 'OPTIONS'],
@@ -61,8 +79,8 @@ app.get('/api/test/projects', async (c) => {
   }
 });
 
-// MCP endpoint (Phase 3)
-app.route('/api/mcp', mcpRouter);
+// MCP endpoint (moved to /mcp to match MCP spec convention)
+app.route('/mcp', mcpRouter);
 
 // 404 handler for API routes
 app.notFound((c) => {

@@ -17,11 +17,15 @@ export interface Project {
 
 /**
  * Window.openai types for ChatGPT widget integration
+ * ChatGPT passes structuredContent directly as toolOutput (not nested)
  */
 declare global {
   interface Window {
     openai?: {
       toolOutput?: {
+        // Direct path (ChatGPT flattens structuredContent into toolOutput)
+        projects?: Project[];
+        // Legacy nested path (fallback)
         structuredContent?: {
           projects?: Project[];
         };

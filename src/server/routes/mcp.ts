@@ -31,7 +31,7 @@ mcpRouter.post('/', async (c) => {
     const response = await handleMcpRequest(request, {
       db: c.env.DB,
       env: {
-        WORKER_DOMAIN_BASE: c.env.WORKER_DOMAIN_BASE || c.req.url.split('/api')[0], // From env or extract base URL
+        WORKER_DOMAIN_BASE: c.env.WORKER_DOMAIN_BASE || c.req.url.split('/mcp')[0], // From env or extract base URL
       },
     });
 

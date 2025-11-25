@@ -1,8 +1,8 @@
 # Session State
 
-**Current Phase**: Phase 7
-**Current Stage**: Not Started
-**Last Checkpoint**: TBD (2025-11-17)
+**Current Phase**: Phase 7 - Styling & Polish
+**Current Stage**: Implementation
+**Last Checkpoint**: 42f5182 (2025-11-25)
 **Planning Docs**: `docs/IMPLEMENTATION_PHASES.md`, `docs/DATABASE_SCHEMA.md`, `docs/API_ENDPOINTS.md`, `docs/UI_COMPONENTS.md`
 
 ---
@@ -44,15 +44,37 @@
 
 ## Phase 6: Contact Form ✅
 
-**Type**: UI + API | **Completed**: 2025-11-17 | **Checkpoint**: TBD
+**Type**: UI + API | **Completed**: 2025-11-17 | **Checkpoint**: 27f0e89
 **Summary**: Built complete contact form with React Hook Form + Zod validation. Form integrates into ProjectDialog with "Contact About This Project" button. Implemented contact_about_project tool backend with D1 lead capture and email notification (console logging). Widget tracks viewed projects for context. All validation working client and server side.
 
 ---
 
-## Phase 7: Styling & Polish ⏸️
+## Post-Phase 6: MCP Integration Fixes ✅
 
-**Type**: UI
+**Type**: Debugging/Deployment | **Completed**: 2025-11-25 | **Checkpoint**: 42f5182
+**Summary**: Widget now renders successfully in ChatGPT! Fixed multiple integration issues including build mode, CORS, URL routing, and data access paths. Widget displays portfolio carousel with project cards.
+
+**Key Fixes**:
+- Fixed widget build (lib mode → app mode)
+- Fixed ThemeProvider localStorage for sandbox
+- Used `ui://widget/` protocol like OpenAI examples
+- Fixed URL split bug (`/api` → `/mcp` in mcp.ts:34)
+- Added CORS headers via `public/_headers` for static assets
+- Fixed data access path (`toolOutput.projects` not nested)
+- Added OpenAI widget metadata fields
+
+---
+
+## Phase 7: Styling & Polish 🔄
+
+**Type**: UI | **Started**: 2025-11-25
 **Spec**: `docs/IMPLEMENTATION_PHASES.md#phase-7`
+
+**Known Issues**:
+- Widget has scrollbars (too large for ChatGPT inline display)
+- Project images are placeholder URLs (don't exist on jezweb.com.au)
+
+**Next Action**: Fix widget sizing to fit ChatGPT inline display mode (max ~500px height). Update project seed data with real image URLs.
 
 ---
 

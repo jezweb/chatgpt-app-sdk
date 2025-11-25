@@ -34,6 +34,9 @@ export async function handleMcpRequest(
   try {
     // Route to method handler
     switch (req.method as McpMethod) {
+      case 'initialize':
+        return handleInitialize(req);
+
       case 'tools/list':
         return await handleToolsList(req);
 
@@ -41,7 +44,7 @@ export async function handleMcpRequest(
         return await handleToolsCall(req, context);
 
       case 'resources/list':
-        return await handleResourcesList(req, context);
+        return await handleResourcesList(req);
 
       case 'resources/read':
         return await handleResourcesRead(req, context);
@@ -65,6 +68,27 @@ export async function handleMcpRequest(
       }
     );
   }
+}
+
+/**
+ * Handle initialize - MCP handshake
+ */
+function handleInitialize(req: JsonRpcRequest): JsonRpcResponse {
+  return {
+    jsonrpc: '2.0',
+    id: req.id,
+    result: {
+      protocolVersion: '2024-11-05',
+      serverInfo: {
+        name: 'chatgpt-portfolio-app',
+        version: '1.0.0',
+      },
+      capabilities: {
+        tools: {},
+        resources: {},
+      },
+    },
+  };
 }
 
 /**
@@ -141,25 +165,30 @@ async function handleToolsCall(
   }
 }
 
+// Widget resource URI - logical identifier (like OpenAI examples use ui://widget/...)
+// This MUST match between resources/list, resources/read, and tool _meta.openai/outputTemplate
+const PORTFOLIO_WIDGET_URI = 'ui://widget/portfolio.html';
+
 /**
  * Handle resources/list - Return available widget resources
  */
 async function handleResourcesList(
-  req: JsonRpcRequest,
-  context: ToolContext
+  req: JsonRpcRequest
 ): Promise<JsonRpcResponse> {
-  // Get base URL from environment (WORKER_DOMAIN_BASE) or fallback to production
-  const baseUrl =
-    (context.env.WORKER_DOMAIN_BASE as string) ||
-    'https://chatgpt-portfolio-app.workers.dev';
-
-  // Widget manifest (will be updated in Phase 8 with content hashing)
+  // Widget metadata following OpenAI examples pattern
   const resources = [
     {
-      uri: `${baseUrl}/widgets/portfolio.html`,
+      uri: PORTFOLIO_WIDGET_URI,
       name: 'Portfolio Widget',
       description: 'Interactive carousel displaying portfolio projects with contact form',
       mimeType: 'text/html+skybridge', // CRITICAL: Must be text/html+skybridge for ChatGPT
+      _meta: {
+        'openai/outputTemplate': PORTFOLIO_WIDGET_URI,
+        'openai/toolInvocation/invoking': 'Loading portfolio...',
+        'openai/toolInvocation/invoked': 'Portfolio loaded',
+        'openai/widgetAccessible': true,
+        'openai/resultCanProduceWidget': true,
+      },
     },
   ];
 
@@ -187,22 +216,33 @@ async function handleResourcesRead(
     });
   }
 
-  // Get base URL from environment
+  // Verify the requested URI matches our widget
+  if (params.uri !== PORTFOLIO_WIDGET_URI) {
+    return createErrorResponse(req.id, ErrorCode.INVALID_PARAMS, 'Unknown resource', {
+      message: `Unknown resource: ${params.uri}`,
+    });
+  }
+
+  // Get Worker base URL for same-origin asset serving (CSP-compliant)
   const baseUrl =
     (context.env.WORKER_DOMAIN_BASE as string) ||
-    'https://chatgpt-portfolio-app.workers.dev';
+    'https://chatgpt-portfolio-app-production.webfonts.workers.dev';
 
-  // Widget HTML - script src will be replaced during build (Phase 8)
+  // Cache-busting version
+  const version = '7'; // v7: fixed data access path (toolOutput.projects not toolOutput.structuredContent.projects)
+
+  // Widget HTML with CSS and JavaScript served from same Worker origin
   const widgetHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portfolio Widget</title>
+  <link rel="stylesheet" href="${baseUrl}/widgets/chatgpt-app-sdk.css?v=${version}">
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="${baseUrl}/widgets/portfolio.js"></script>
+  <script type="module" src="${baseUrl}/widgets/portfolio.js?v=${version}"></script>
 </body>
 </html>`;
 
@@ -212,9 +252,16 @@ async function handleResourcesRead(
     result: {
       contents: [
         {
-          uri: params.uri,
+          uri: PORTFOLIO_WIDGET_URI,
           mimeType: 'text/html+skybridge',
           text: widgetHtml,
+          _meta: {
+            'openai/outputTemplate': PORTFOLIO_WIDGET_URI,
+            'openai/toolInvocation/invoking': 'Loading portfolio...',
+            'openai/toolInvocation/invoked': 'Portfolio loaded',
+            'openai/widgetAccessible': true,
+            'openai/resultCanProduceWidget': true,
+          },
         },
       ],
     },

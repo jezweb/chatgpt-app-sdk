@@ -23,30 +23,52 @@ export default function PortfolioWidget() {
   const [viewedProjects, setViewedProjects] = useState<string[]>([]); // Track projects user views for contact form
 
   useEffect(() => {
-    // Small delay to avoid skeleton flicker if data loads quickly
-    const skeletonTimer = setTimeout(() => {
-      setLoading(true);
-    }, 200);
+    console.log('[PortfolioWidget] Initializing...');
+    console.log('[PortfolioWidget] window.openai:', window.openai);
 
     // Read data from window.openai (injected by ChatGPT)
+    // ChatGPT passes structuredContent directly as toolOutput (not nested)
     const loadData = () => {
-      if (window.openai?.toolOutput?.structuredContent?.projects) {
-        const projectData = window.openai.toolOutput.structuredContent.projects;
+      console.log('[PortfolioWidget] Attempting to load data...');
+      console.log('[PortfolioWidget] toolOutput:', window.openai?.toolOutput);
+
+      // Try direct path first (ChatGPT passes structuredContent as toolOutput)
+      const projects = window.openai?.toolOutput?.projects;
+      // Fallback to nested path (in case it changes)
+      const projectsFallback = window.openai?.toolOutput?.structuredContent?.projects;
+
+      const projectData = projects || projectsFallback;
+
+      if (projectData) {
+        console.log('[PortfolioWidget] Data loaded:', projectData);
         setProjects(projectData);
-        clearTimeout(skeletonTimer);
         setLoading(false);
+      } else {
+        console.warn('[PortfolioWidget] No data available yet');
       }
     };
 
-    // Initial load
+    // Try loading immediately
     loadData();
+
+    // Also try after a short delay (ChatGPT might inject data after widget loads)
+    const delayedLoad = setTimeout(loadData, 500);
+    const secondDelayedLoad = setTimeout(loadData, 1000);
 
     // Listen for updates (if tool called again)
     const handleUpdate = (event: Event) => {
+      console.log('[PortfolioWidget] Received openai:set_globals event');
       const customEvent = event as CustomEvent;
-      if (customEvent.detail?.toolOutput?.structuredContent?.projects) {
-        setProjects(customEvent.detail.toolOutput.structuredContent.projects);
-        clearTimeout(skeletonTimer);
+      console.log('[PortfolioWidget] Event detail:', customEvent.detail);
+
+      // Try direct path first, then nested fallback
+      const projects = customEvent.detail?.toolOutput?.projects;
+      const projectsFallback = customEvent.detail?.toolOutput?.structuredContent?.projects;
+      const projectData = projects || projectsFallback;
+
+      if (projectData) {
+        console.log('[PortfolioWidget] Event data loaded:', projectData);
+        setProjects(projectData);
         setLoading(false);
       }
     };
@@ -54,7 +76,8 @@ export default function PortfolioWidget() {
     window.addEventListener('openai:set_globals', handleUpdate);
 
     return () => {
-      clearTimeout(skeletonTimer);
+      clearTimeout(delayedLoad);
+      clearTimeout(secondDelayedLoad);
       window.removeEventListener('openai:set_globals', handleUpdate);
     };
   }, []);
