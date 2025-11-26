@@ -20,16 +20,34 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
           <img
             src={project.image_url}
             alt={project.title}
-            className="w-full h-28 object-cover rounded-t-lg"
+            className="w-full h-28 object-cover rounded-t-lg cursor-pointer"
+            onClick={onClick}
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-28 bg-muted rounded-t-lg flex items-center justify-center">
+          <div
+            className="w-full h-28 bg-muted rounded-t-lg flex items-center justify-center cursor-pointer"
+            onClick={onClick}
+          >
             <span className="text-muted-foreground text-xs">No image</span>
           </div>
         )}
         <div className="px-4 pt-3 pb-2">
-          <CardTitle className="text-base leading-tight line-clamp-1">{project.title}</CardTitle>
+          <CardTitle className="text-base leading-tight line-clamp-1">
+            {project.project_url ? (
+              <a
+                href={project.project_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {project.title}
+              </a>
+            ) : (
+              project.title
+            )}
+          </CardTitle>
         </div>
       </CardHeader>
 

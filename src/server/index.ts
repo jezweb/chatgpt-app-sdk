@@ -37,9 +37,9 @@ app.use('/widgets/*', cors({
   maxAge: 86400,
 }));
 
-// CORS middleware for API routes
+// CORS middleware for API routes (widget sandbox uses various origins)
 app.use('/api/*', cors({
-  origin: ['https://chatgpt.com', 'https://chat.openai.com'],
+  origin: '*', // Widget sandbox can have null/blob origins
   allowMethods: ['GET', 'POST', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization'],
   maxAge: 86400,
@@ -53,6 +53,63 @@ app.get('/api/health', (c) => {
     service: 'chatgpt-portfolio-app',
     version: '1.0.0',
   });
+});
+
+// Contact form endpoint (direct API bypass for widget)
+app.post('/api/contact', async (c) => {
+  try {
+    const body = await c.req.json();
+
+    // Import contact tool logic
+    const { contactFormSchema } = await import('@/lib/db/schema');
+    const validated = contactFormSchema.parse(body);
+
+    // Generate lead ID
+    const leadId = `lead-${crypto.randomUUID()}`;
+    const createdAt = Date.now();
+
+    // Prepare lead data
+    const leadData = {
+      id: leadId,
+      project_id: validated.project_id || null,
+      name: validated.name,
+      email: validated.email,
+      phone: validated.phone || null,
+      organisation: validated.organisation || null,
+      comment: validated.comment || null,
+      projects_viewed: JSON.stringify(validated.projects_viewed),
+      created_at: new Date(createdAt),
+    };
+
+    // Insert to database
+    const db = drizzle(c.env.DB);
+    const { leadsTable } = await import('@/lib/db/schema');
+    await db.insert(leadsTable).values(leadData);
+
+    // Log email notification (placeholder)
+    console.log('📧 Contact form submission:', {
+      name: validated.name,
+      email: validated.email,
+      project_id: validated.project_id,
+    });
+
+    return c.json({
+      success: true,
+      lead_id: leadId,
+      message: `Thanks ${validated.name}! I'll get back to you at ${validated.email} within 24 hours.`,
+    });
+  } catch (error) {
+    console.error('Contact form error:', error);
+
+    if (error instanceof Error && error.name === 'ZodError') {
+      return c.json({ success: false, error: 'Validation failed', details: (error as any).errors }, 400);
+    }
+
+    return c.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    }, 500);
+  }
 });
 
 // Test database endpoint (Phase 2 verification)

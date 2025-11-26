@@ -22,16 +22,16 @@ export const projectsTable = sqliteTable('projects', {
   sortOrderIdx: index('idx_projects_sort_order').on(table.sort_order)
 }));
 
-// Leads table
+// Leads table (no FK to projects - we use WordPress IDs which aren't in local DB)
 export const leadsTable = sqliteTable('leads', {
   id: text('id').primaryKey(),
-  project_id: text('project_id').references(() => projectsTable.id),
+  project_id: text('project_id'), // WordPress post ID or null for general inquiry
   name: text('name').notNull(),
   email: text('email').notNull(),
   phone: text('phone'),
   organisation: text('organisation'),
   comment: text('comment'),
-  projects_viewed: text('projects_viewed'), // JSON array
+  projects_viewed: text('projects_viewed'), // JSON array of WordPress post IDs
   created_at: integer('created_at', { mode: 'timestamp_ms' }).notNull()
 }, (table) => ({
   createdAtIdx: index('idx_leads_created_at').on(table.created_at),

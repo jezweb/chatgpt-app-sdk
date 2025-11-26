@@ -179,6 +179,7 @@ export interface Project {
   long_description: string | null;
   category: string;
   image_url: string | null;
+  screenshot_url: string | null; // Full-height screenshot from content
   project_url: string | null;
   technologies: string[]; // Parsed from JSON
   featured: boolean;

@@ -1,233 +1,322 @@
-# ChatGPT Portfolio App
+# Jezweb Portfolio - ChatGPT App SDK Demo
 
-> MCP-powered portfolio with interactive widgets rendered in ChatGPT
+> A proof-of-concept ChatGPT App demonstrating the OpenAI Apps SDK with MCP (Model Context Protocol)
 
-A full-stack ChatGPT App built with Cloudflare Workers, React, and the Model Context Protocol (MCP). Features an interactive portfolio carousel widget that displays projects directly within ChatGPT conversations, plus a contact form for lead capture.
+This project showcases how to build interactive widgets that render directly inside ChatGPT conversations. Built as a learning exercise to understand the Apps SDK architecture before building more complex applications.
 
-## Features
+![Portfolio Widget in ChatGPT](docs/images/widget-screenshot.png)
 
-- **MCP Server**: JSON-RPC 2.0 protocol implementation for ChatGPT integration
-- **Interactive Widgets**: React-based portfolio carousel rendered in ChatGPT
-- **Portfolio Management**: Browse featured projects by category (web apps, AI integrations, consulting, etc.)
-- **Contact Form**: Lead capture with D1 database storage
-- **Edge-First Architecture**: Built on Cloudflare Workers with Static Assets for global performance
-- **Type-Safe**: Full TypeScript implementation with Zod validation
+## What This Demonstrates
+
+- **MCP Server**: JSON-RPC 2.0 protocol implementation for ChatGPT
+- **Interactive Widgets**: React components rendered in ChatGPT's iframe sandbox
+- **Real Data Integration**: WordPress REST API for portfolio projects
+- **Lead Capture**: Contact form with Cloudflare D1 database storage
+- **Edge-First**: Cloudflare Workers with global CDN for widget assets
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         ChatGPT                                  │
+│  ┌─────────────────────────────────────────────────────────┐    │
+│  │  User: "Show me Jezweb's portfolio"                     │    │
+│  │                                                          │    │
+│  │  ChatGPT calls → show_portfolio tool                    │    │
+│  │                                                          │    │
+│  │  ┌─────────────────────────────────────────────────┐    │    │
+│  │  │          Portfolio Widget (iframe)               │    │    │
+│  │  │  ┌─────┐ ┌─────┐ ┌─────┐                        │    │    │
+│  │  │  │Card │ │Card │ │Card │  ← React Carousel      │    │    │
+│  │  │  └─────┘ └─────┘ └─────┘                        │    │    │
+│  │  │       [◀]           [▶]                         │    │    │
+│  │  └─────────────────────────────────────────────────┘    │    │
+│  └─────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              Cloudflare Workers (Edge)                           │
+│  ┌──────────────────┐  ┌──────────────────┐                     │
+│  │   /mcp endpoint  │  │  /api/contact    │                     │
+│  │   (JSON-RPC 2.0) │  │  (Direct API)    │                     │
+│  └────────┬─────────┘  └────────┬─────────┘                     │
+│           │                     │                                │
+│  ┌────────▼─────────────────────▼─────────┐                     │
+│  │              Hono Server               │                     │
+│  │  • tools/list, tools/call              │                     │
+│  │  • resources/list, resources/read      │                     │
+│  └────────┬─────────────────────┬─────────┘                     │
+│           │                     │                                │
+│  ┌────────▼─────────┐  ┌────────▼─────────┐                     │
+│  │  WordPress API   │  │   D1 Database    │                     │
+│  │  (Portfolio)     │  │   (Leads)        │                     │
+│  └──────────────────┘  └──────────────────┘                     │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Key Learnings
+
+### 1. MCP Protocol Basics
+
+The Model Context Protocol uses JSON-RPC 2.0. Key methods:
+
+| Method | Purpose |
+|--------|---------|
+| `initialize` | Handshake with protocol version |
+| `tools/list` | Advertise available tools with schemas |
+| `tools/call` | Execute a tool with arguments |
+| `resources/list` | List available widget resources |
+| `resources/read` | Return widget HTML content |
+
+### 2. Widget Integration (Critical!)
+
+Widgets are HTML served with `mimeType: "text/html+skybridge"`. ChatGPT:
+1. Calls your tool
+2. Reads the widget resource from `openai/outputTemplate` URI
+3. Renders HTML in an iframe sandbox
+4. Injects data via `window.openai.toolOutput`
+
+**Important metadata fields:**
+```typescript
+_meta: {
+  "openai/outputTemplate": "ui://widget/portfolio.html",  // Widget URI
+  "openai/widgetDescription": "Description for ChatGPT",  // Reduces narration
+  "openai/widgetAccessible": true,                        // Widget can call tools
+  "openai/resultCanProduceWidget": true,                  // Tool produces widget
+  "openai/toolInvocation/invoking": "Loading...",         // Loading text
+  "openai/toolInvocation/invoked": "Ready",               // Complete text
+}
+```
+
+### 3. Widget Data Access
+
+ChatGPT passes `structuredContent` as `window.openai.toolOutput`:
+
+```typescript
+// In your widget React component:
+useEffect(() => {
+  // Direct path (ChatGPT flattens structuredContent)
+  const projects = window.openai?.toolOutput?.projects;
+
+  // Listen for updates
+  window.addEventListener('openai:set_globals', (event) => {
+    const data = event.detail?.globals?.toolOutput;
+  });
+}, []);
+```
+
+### 4. Layout Control
+
+ChatGPT provides layout constraints via `window.openai`:
+
+```typescript
+// Read constraints
+const maxHeight = window.openai?.maxHeight;
+const displayMode = window.openai?.displayMode; // 'inline' | 'pip' | 'fullscreen'
+
+// Request more space
+await window.openai?.requestDisplayMode({ mode: 'fullscreen' });
+```
+
+### 5. Calling Tools from Widgets
+
+**This was tricky!** `window.openai.callTool()` only works reliably for tools that produce widgets. For data-only operations (like our contact form), use a direct API endpoint instead:
+
+```typescript
+// DON'T rely on this for non-widget tools:
+// await window.openai.callTool('contact_about_project', data);
+
+// DO use direct API:
+await fetch('https://your-worker.workers.dev/api/contact', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data),
+});
+```
+
+### 6. CORS Configuration
+
+Widget sandbox has unusual origins. Use permissive CORS for widget-accessible endpoints:
+
+```typescript
+app.use('/api/*', cors({
+  origin: '*',  // Widget sandbox can have null/blob origins
+  allowMethods: ['GET', 'POST', 'OPTIONS'],
+  allowHeaders: ['Content-Type'],
+}));
+```
+
+### 7. Widget Asset Serving
+
+Serve CSS/JS from the same origin as your MCP server to avoid CSP issues:
+
+```html
+<!-- Widget HTML returned by resources/read -->
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="https://your-worker.workers.dev/widgets/styles.css">
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://your-worker.workers.dev/widgets/portfolio.js"></script>
+</body>
+</html>
+```
 
 ## Tech Stack
 
-- **Runtime**: Cloudflare Workers with Static Assets
-- **Frontend**: React 19 + Vite 7 + Tailwind v4 + shadcn/ui
-- **Backend**: Hono 4 web framework
-- **Database**: Cloudflare D1 (SQLite at edge) with Drizzle ORM
-- **Protocol**: Model Context Protocol (MCP) for ChatGPT integration
-- **Validation**: Zod schemas for runtime type safety
-
-## Installation
-
-### Prerequisites
-
-- Node.js 18+ and pnpm
-- Cloudflare account (free tier works)
-- Wrangler CLI (`npm install -g wrangler`)
-
-### Setup
-
-1. Clone the repository:
-```bash
-git clone https://github.com/jezweb/chatgpt-app-sdk.git
-cd chatgpt-app-sdk
-```
-
-2. Install dependencies:
-```bash
-pnpm install
-```
-
-3. Create D1 database:
-```bash
-npx wrangler d1 create chatgpt-portfolio-db
-```
-
-4. Update `wrangler.jsonc` with your database ID (from previous command output)
-
-5. Run migrations:
-```bash
-pnpm db:migrate:local
-```
-
-6. Seed development data:
-```bash
-npx wrangler d1 execute chatgpt-portfolio-db --local --file=./scripts/seed-dev.sql
-```
-
-7. Start development server:
-```bash
-pnpm dev
-```
-
-The app will be available at `http://localhost:5174`
-
-## Usage
-
-### Development
-
-```bash
-# Start dev server (Vite + Worker on single port)
-pnpm dev
-
-# Type checking
-pnpm type-check
-
-# Build for production
-pnpm build
-
-# Deploy to Cloudflare
-pnpm deploy
-```
-
-### MCP Endpoints
-
-The app exposes MCP tools at `/api/mcp`:
-
-**tools/list** - List available tools:
-```bash
-curl -X POST http://localhost:5174/api/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}'
-```
-
-**show_portfolio** - Display portfolio projects:
-```bash
-curl -X POST http://localhost:5174/api/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 2,
-    "method": "tools/call",
-    "params": {
-      "name": "show_portfolio",
-      "arguments": {"category": "ai-integration"}
-    }
-  }'
-```
-
-**contact_about_project** - Submit contact inquiry:
-```bash
-curl -X POST http://localhost:5174/api/mcp \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 3,
-    "method": "tools/call",
-    "params": {
-      "name": "contact_about_project",
-      "arguments": {
-        "name": "Your Name",
-        "email": "you@example.com",
-        "projects_viewed": ["project-uuid-1", "project-uuid-2"]
-      }
-    }
-  }'
-```
+| Layer | Technology |
+|-------|------------|
+| Runtime | Cloudflare Workers + Static Assets |
+| Frontend | React 19 + Vite 7 + Tailwind v4 |
+| UI Components | shadcn/ui + Radix UI |
+| Backend | Hono 4 |
+| Database | Cloudflare D1 + Drizzle ORM |
+| Validation | Zod |
+| Data Source | WordPress REST API |
 
 ## Project Structure
 
 ```
 chatgpt-app-sdk/
 ├── src/
-│   ├── client/          # React frontend
-│   │   ├── components/  # UI components (shadcn/ui)
-│   │   ├── App.tsx      # Root component
-│   │   └── main.tsx     # Entry point
-│   ├── server/          # Hono backend
-│   │   ├── routes/      # API routes
-│   │   ├── tools/       # MCP tool implementations
-│   │   └── index.ts     # Server entry
-│   └── lib/
-│       ├── mcp/         # MCP protocol implementation
-│       └── db/          # Database schema (Drizzle)
-├── drizzle/             # Database migrations
-├── scripts/             # Seed data and utilities
-├── docs/                # Planning and architecture docs
-├── wrangler.jsonc       # Cloudflare Workers config
-└── vite.config.ts       # Vite + Cloudflare plugin config
+│   ├── client/              # React frontend (dev UI)
+│   │   ├── components/ui/   # shadcn/ui components
+│   │   └── types/           # TypeScript types
+│   ├── server/              # Hono backend
+│   │   ├── routes/mcp.ts    # MCP endpoint handler
+│   │   ├── tools/           # Tool implementations
+│   │   │   ├── portfolio.ts # show_portfolio tool
+│   │   │   └── contact.ts   # contact_about_project tool
+│   │   └── index.ts         # Server entry
+│   ├── lib/
+│   │   ├── mcp/             # MCP protocol (types, server)
+│   │   ├── db/              # Drizzle schema
+│   │   └── wordpress/       # WordPress API client
+│   └── widgets/             # Widget entry points
+│       └── PortfolioWidget.tsx
+├── docs/                    # Architecture docs
+├── wrangler.jsonc           # Cloudflare config
+├── vite.config.ts           # Main Vite config
+└── vite.widget.config.ts    # Widget bundle config
 ```
 
-## Database Schema
+## Development
 
-- **projects**: Portfolio projects with categories, tech stacks, and metadata
-- **leads**: Contact form submissions with project references
+### Prerequisites
 
-See `docs/DATABASE_SCHEMA.md` for full schema details.
+- Node.js 18+ and pnpm
+- Cloudflare account
+- Wrangler CLI
 
-## Deployment
+### Setup
 
-### Cloudflare Workers
-
-1. Login to Cloudflare:
 ```bash
-pnpm cf:login
+# Clone and install
+git clone https://github.com/jezweb/chatgpt-app-sdk.git
+cd chatgpt-app-sdk
+pnpm install
+
+# Create D1 database
+npx wrangler d1 create chatgpt-portfolio-db
+
+# Update wrangler.jsonc with database ID
+
+# Run migrations
+pnpm db:generate
+npx wrangler d1 execute chatgpt-portfolio-db --local --file=drizzle/0000_*.sql
+
+# Start dev server
+pnpm dev
 ```
 
-2. Create production D1 database:
+### Build & Deploy
+
 ```bash
-npx wrangler d1 create chatgpt-portfolio-db --env production
+# Build for production (includes widget bundle)
+CLOUDFLARE_ENV=production pnpm build
+
+# Deploy to Cloudflare
+npx wrangler deploy
 ```
 
-3. Run migrations on production:
+### Testing MCP Endpoints
+
 ```bash
-pnpm db:migrate:production
+# List tools
+curl -X POST https://your-worker.workers.dev/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+
+# Call show_portfolio
+curl -X POST https://your-worker.workers.dev/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"show_portfolio","arguments":{}}}'
 ```
 
-4. Deploy:
-```bash
-pnpm deploy:production
-```
+## Gotchas & Solutions
 
-The app will be deployed to `https://chatgpt-portfolio-app.workers.dev` (or your custom domain).
+### 1. Widget Not Rendering
+**Problem**: Widget shows blank or errors in ChatGPT.
+**Solution**: Check `mimeType: "text/html+skybridge"` in resources/read response.
 
-## Development Workflow
+### 2. Data Not Loading
+**Problem**: `window.openai.toolOutput` is undefined.
+**Solution**: Use event listener for `openai:set_globals` as data may load after widget.
 
-This project uses a phased development approach tracked in `SESSION.md`:
+### 3. Contact Form 400 Error
+**Problem**: `window.openai.callTool()` returns 400 for non-widget tools.
+**Solution**: Use direct API endpoint instead of MCP callTool.
 
-- **Phase 1**: Project Setup ✅
-- **Phase 2**: Database Setup ✅
-- **Phase 3**: MCP Server Implementation ✅
-- **Phase 4**: Portfolio Widget (in progress)
-- **Phase 5**: Widget-MCP Integration
-- **Phase 6**: Contact Form
-- **Phase 7**: Styling & Polish
-- **Phase 8**: Content Hashing & Manifest
-- **Phase 9**: Deployment
-- **Phase 10**: Documentation
+### 4. Foreign Key Errors
+**Problem**: Database insert fails with FK constraint.
+**Solution**: Remove FK references if using external IDs (e.g., WordPress post IDs).
 
-See `docs/IMPLEMENTATION_PHASES.md` for detailed phase breakdown.
+### 5. CSP Blocking Assets
+**Problem**: CSS/JS blocked by Content Security Policy.
+**Solution**: Serve assets from same origin as MCP server.
 
-## Architecture
+### 6. ChatGPT Over-Narrating
+**Problem**: ChatGPT adds redundant text below widget.
+**Solution**: Add `openai/widgetDescription` metadata and simplify tool response text.
 
-Built using the **Workers with Static Assets** pattern:
+## Development Timeline
 
-- Static assets (HTML, CSS, JS) served FREE from Cloudflare's global CDN
-- Only `/api/*` routes invoke the Worker (billed execution)
-- Single port development with `@cloudflare/vite-plugin`
-- React SPA + Hono API on unified infrastructure
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 1 | Project Setup (Vite + Cloudflare) | ✅ |
+| 2 | Database Setup (D1 + Drizzle) | ✅ |
+| 3 | MCP Server (JSON-RPC 2.0) | ✅ |
+| 4 | Portfolio Widget (React Carousel) | ✅ |
+| 5 | Widget-MCP Integration | ✅ |
+| 6 | Contact Form | ✅ |
+| 7 | Styling & Polish | ✅ |
+| 8 | Content Hashing | ⏸️ |
+| 9 | Production Deployment | ✅ |
+| 10 | Documentation | ✅ |
 
-See `docs/ARCHITECTURE.md` for architecture details.
+## Resources
 
-## Contributing
+- [OpenAI Apps SDK Docs](https://developers.openai.com/apps-sdk/)
+- [OpenAI Apps SDK Examples](https://github.com/openai/openai-apps-sdk-examples)
+- [MCP Specification](https://modelcontextprotocol.io/)
+- [Cloudflare Workers Docs](https://developers.cloudflare.com/workers/)
 
-Contributions are welcome! This project demonstrates:
+## Future Ideas
 
-- Modern Cloudflare Workers development
-- MCP protocol implementation for ChatGPT
-- Edge-first full-stack TypeScript
-- D1 database with Drizzle ORM
-
-Feel free to use this as a template for your own ChatGPT Apps.
+This POC opens the door to many possibilities:
+- E-commerce product browser with cart
+- Real-time dashboard widgets
+- Interactive forms with multi-step flows
+- Map/location-based interfaces
+- Document viewers with annotations
+- Scheduling/booking widgets
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT License - Use this as a template for your own ChatGPT Apps!
 
 ## Author
 
@@ -236,14 +325,6 @@ MIT License - see [LICENSE](LICENSE) file for details.
 - Email: jeremy@jezweb.net
 - GitHub: [@jezweb](https://github.com/jezweb)
 
-## Acknowledgments
-
-- Built with [Claude Code](https://claude.com/claude-code) AI assistant
-- Cloudflare Workers platform
-- Model Context Protocol (MCP) specification
-
 ---
 
-**Status**: Phase 3 complete (MCP Server) - Portfolio widget in development
-
-For questions or issues, please open an issue on GitHub.
+Built with [Claude Code](https://claude.ai/code) AI assistant

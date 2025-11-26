@@ -107,6 +107,9 @@ function transformToProject(wp: WordPressPost): Project {
   const excerpt = wp.excerpt?.rendered ? stripHtml(wp.excerpt.rendered) : '';
   const content = wp.content?.rendered || '';
 
+  // Extract full-height screenshot from content (fallback to featured image)
+  const screenshotUrl = extractFirstImage(content) || imageUrl;
+
   return {
     id: String(wp.id),
     title,
@@ -114,6 +117,7 @@ function transformToProject(wp: WordPressPost): Project {
     long_description: stripHtml(content) || excerpt, // Strip HTML from content, fallback to excerpt
     category: primaryCategory,
     image_url: imageUrl,
+    screenshot_url: screenshotUrl,
     project_url: wp.link,
     technologies: categoryNames,
     featured: true,
@@ -132,6 +136,15 @@ function stripHtml(html: string): string {
     .replace(/&nbsp;/g, ' ') // Replace nbsp
     .replace(/\s+/g, ' ') // Normalize whitespace
     .trim();
+}
+
+/**
+ * Extract first image URL from HTML content
+ * Used to get full-height screenshot from WordPress content
+ */
+function extractFirstImage(html: string): string | null {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match ? match[1] : null;
 }
 
 /**

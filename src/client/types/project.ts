@@ -9,6 +9,7 @@ export interface Project {
   long_description?: string;
   category: string;
   image_url?: string;
+  screenshot_url?: string; // Full-height screenshot from content
   project_url?: string;
   technologies: string[]; // Parsed from JSON
   featured: boolean;

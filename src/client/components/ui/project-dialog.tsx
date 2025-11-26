@@ -62,14 +62,14 @@ export function ProjectDialog({ project, projectsViewed, onClose }: ProjectDialo
             </div>
           </div>
 
-          {/* Right side - screenshot */}
-          <div className="hidden md:block overflow-y-auto bg-muted" style={{ maxHeight: '85vh' }}>
-            {project.image_url ? (
+          {/* Right side - full-height screenshot (overflow hidden, starts from top) */}
+          <div className="hidden md:block overflow-hidden bg-muted" style={{ height: '85vh' }}>
+            {(project.screenshot_url || project.image_url) ? (
               <img
-                src={project.image_url}
+                src={project.screenshot_url || project.image_url}
                 alt={project.title}
-                className="w-full"
-                style={{ objectFit: 'contain', objectPosition: 'top' }}
+                className="w-full h-auto"
+                style={{ objectPosition: 'top' }}
                 loading="lazy"
               />
             ) : (

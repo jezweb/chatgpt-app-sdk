@@ -58,28 +58,32 @@ export function ContactForm({
     setErrorMessage('');
 
     try {
-      // Call MCP tool via ChatGPT window.openai API
-      if (window.openai?.callTool) {
-        const result = (await window.openai.callTool('contact_about_project', data)) as
-          | { error?: { message?: string } }
-          | undefined;
+      // Call direct API endpoint (bypasses MCP callTool which has issues)
+      const apiBase = import.meta.env.PROD
+        ? 'https://chatgpt-portfolio-app-production.webfonts.workers.dev'
+        : '';
 
-        if (result?.error) {
-          throw new Error(result.error.message || 'Failed to submit contact form');
-        }
+      const response = await fetch(`${apiBase}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
 
-        // Success!
-        setSubmitStatus('success');
-        form.reset();
-        onSuccess?.();
+      const result = (await response.json()) as { success: boolean; error?: string; message?: string };
 
-        // Close form after 3 seconds
-        setTimeout(() => {
-          setSubmitStatus('idle');
-        }, 3000);
-      } else {
-        throw new Error('ChatGPT API not available. Are you running in ChatGPT?');
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || result.message || 'Failed to submit contact form');
       }
+
+      // Success!
+      setSubmitStatus('success');
+      form.reset();
+      onSuccess?.();
+
+      // Close form after 3 seconds
+      setTimeout(() => {
+        setSubmitStatus('idle');
+      }, 3000);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'An unknown error occurred';
       setSubmitStatus('error');
