@@ -2,7 +2,7 @@
 
 **Current Phase**: Phase 7 - Styling & Polish
 **Current Stage**: Implementation
-**Last Checkpoint**: 42f5182 (2025-11-25)
+**Last Checkpoint**: 386f04c (2025-11-26)
 **Planning Docs**: `docs/IMPLEMENTATION_PHASES.md`, `docs/DATABASE_SCHEMA.md`, `docs/API_ENDPOINTS.md`, `docs/UI_COMPONENTS.md`
 
 ---
@@ -77,14 +77,22 @@
 - [x] Fixed null excerpt handling in WordPress response
 - [x] Fixed OpenAI SDK event path (`event.detail.globals.toolOutput`)
 - [x] Widget now renders with real project images and data!
-- [ ] Fix scrollbar issue (widget still slightly too tall)
-- [ ] Investigate ChatGPT display mode options (maxHeight, requestDisplayMode)
+- [x] Fixed scrollbar issues (nav arrows inside carousel, maxHeight constraint)
+- [x] Auto-expand to fullscreen on project click via requestDisplayMode API
+- [x] Stripped HTML from long_description (Elementor markup)
+- [x] Side-by-side dialog layout (form left, screenshot right)
+- [x] Skip straight to contact form (removed intermediate screen)
+- [x] Added widgetDescription to reduce ChatGPT redundant narration
+- [x] Simplified tool response text to prevent ChatGPT elaboration
+- [x] Added openai/widgetAccessible to contact tool for widget calling
+- [ ] Debug contact form 400 error (tool may need further config)
+- [ ] Consider full-page screenshots (Cloudflare Browser Rendering or WordPress change)
 
 **Known Issues**:
-- Widget has scrollbars (still slightly too tall for ChatGPT inline display)
-- Need to explore OpenAI SDK display mode APIs
+- Contact form still returns 400 error despite adding widgetAccessible (needs more debugging)
+- Featured images are cropped previews, not full-page screenshots
 
-**Next Action**: Investigate ChatGPT widget display modes (pip/inline/fullscreen) and maxHeight. May need to use `requestDisplayMode` API or adjust widget height based on `window.openai.maxHeight`.
+**Next Action**: Debug contact form 400 error - check if tool needs additional MCP configuration or if there's a parameter validation issue. May need to test tool directly via MCP endpoint.
 
 ---
 

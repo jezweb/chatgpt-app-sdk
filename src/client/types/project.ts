@@ -30,7 +30,12 @@ declare global {
           projects?: Project[];
         };
       };
+      // Layout constraints from ChatGPT
+      maxHeight?: number;
+      displayMode?: 'inline' | 'pip' | 'fullscreen';
+      // API methods
       callTool: (name: string, params: unknown) => Promise<unknown>;
+      requestDisplayMode?: (opts: { mode: 'inline' | 'pip' | 'fullscreen' }) => Promise<string>;
     };
   }
 }

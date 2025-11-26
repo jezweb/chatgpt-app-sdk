@@ -111,7 +111,7 @@ function transformToProject(wp: WordPressPost): Project {
     id: String(wp.id),
     title,
     description: excerpt || title, // Fallback to title if no excerpt
-    long_description: content,
+    long_description: stripHtml(content) || excerpt, // Strip HTML from content, fallback to excerpt
     category: primaryCategory,
     image_url: imageUrl,
     project_url: wp.link,

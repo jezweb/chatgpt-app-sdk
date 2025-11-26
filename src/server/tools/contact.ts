@@ -120,7 +120,7 @@ const metadata = {
     properties: {
       project_id: {
         type: 'string',
-        description: 'Optional: UUID of specific project (null for general inquiry)',
+        description: 'Optional: ID of specific project (null for general inquiry)',
       },
       name: {
         type: 'string',
@@ -145,10 +145,19 @@ const metadata = {
       projects_viewed: {
         type: 'array',
         items: { type: 'string' },
-        description: 'Array of project UUIDs viewed in session',
+        description: 'Array of project IDs viewed in session',
       },
     },
     required: ['name', 'email', 'projects_viewed'],
+  },
+  // Allow widgets to call this tool via window.openai.callTool()
+  _meta: {
+    'openai/widgetAccessible': true,
+  },
+  annotations: {
+    destructiveHint: false,
+    openWorldHint: false,
+    readOnlyHint: false,
   },
 };
 

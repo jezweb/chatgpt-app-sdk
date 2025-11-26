@@ -184,6 +184,7 @@ async function handleResourcesList(
       mimeType: 'text/html+skybridge', // CRITICAL: Must be text/html+skybridge for ChatGPT
       _meta: {
         'openai/outputTemplate': PORTFOLIO_WIDGET_URI,
+        'openai/widgetDescription': 'Interactive carousel showing Jezweb portfolio projects. Users can browse, view screenshots, and contact about projects directly in the widget.',
         'openai/toolInvocation/invoking': 'Loading portfolio...',
         'openai/toolInvocation/invoked': 'Portfolio loaded',
         'openai/widgetAccessible': true,
@@ -257,6 +258,7 @@ async function handleResourcesRead(
           text: widgetHtml,
           _meta: {
             'openai/outputTemplate': PORTFOLIO_WIDGET_URI,
+            'openai/widgetDescription': 'Interactive carousel showing Jezweb portfolio projects. Users can browse, view screenshots, and contact about projects directly in the widget.',
             'openai/toolInvocation/invoking': 'Loading portfolio...',
             'openai/toolInvocation/invoked': 'Portfolio loaded',
             'openai/widgetAccessible': true,

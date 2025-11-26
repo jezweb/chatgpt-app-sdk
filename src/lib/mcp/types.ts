@@ -73,7 +73,17 @@ export interface McpTool {
   };
   _meta?: {
     'openai/outputTemplate'?: string;
+    'openai/widgetAccessible'?: boolean;
+    'openai/toolInvocation/invoking'?: string;
+    'openai/toolInvocation/invoked'?: string;
+    'openai/widgetDescription'?: string;
+    'openai/resultCanProduceWidget'?: boolean;
     widget_url?: string;
+  };
+  annotations?: {
+    destructiveHint?: boolean;
+    openWorldHint?: boolean;
+    readOnlyHint?: boolean;
   };
 }
 

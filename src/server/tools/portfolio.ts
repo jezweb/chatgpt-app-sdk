@@ -84,15 +84,11 @@ async function execute(
     }
   );
 
-  // Build response
-  const projectCount = projects.length;
-  const categoryText = category ? ` in the "${category}" category` : '';
-
   return {
     content: [
       {
         type: 'text',
-        text: `Here ${projectCount === 1 ? 'is' : 'are'} ${projectCount} featured project${projectCount === 1 ? '' : 's'}${categoryText} from Jezweb's portfolio. You can browse through the carousel and click any project for more details.`,
+        text: 'Browse the portfolio above using the carousel. Click any project for details.',
       },
     ],
     structuredContent: {
